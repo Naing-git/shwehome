@@ -39,7 +39,7 @@ property/
 
 | Repository | Purpose | Tech Stack | Default Dev Port | Delivery Phase |
 | :--- | :--- | :--- | :--- | :--- |
-| **`api`** | REST API, Auth, SQLite DB, Seed Script, Local Upload Static Server | Node.js 24, Express, TypeScript, `better-sqlite3`, Drizzle ORM, Zod, Multer, JWT | `4000` | Phase 1 (Web First) |
+| **`api`** | REST API, Auth, SQLite DB, Seed Script, Local Upload Static Server | Node.js 24, Express, TypeScript, Prisma 7 (`@prisma/adapter-better-sqlite3` + `better-sqlite3`), Zod, Multer, JWT | `4000` | Phase 1 (Web First) |
 | **`app`** | Public Property Search/Detail + Account Portal & Listing Editor | React 19, TypeScript, Vite, React Router, TanStack Query, Tailwind CSS, `shadcn/ui` (`b7ClNFsdU`) | `5173` | Phases 2–3 (Web First) |
 | **`mobile`** | Native iOS & Android Property Search, Posting & Saved Homes | React Native, Expo (SDK 52+), Expo Router, TypeScript, TanStack Query, `expo-secure-store` | Metro (`8081`) | Phase 4 (Mobile Later) |
 
@@ -75,7 +75,7 @@ flowchart LR
     Mob -->|"REST JSON + Bearer JWT"| Router
     Router --> Auth
     Router --> Uploads
-    Router -->|"Drizzle ORM"| DB
+    Router -->|"Prisma 7"| DB
     Uploads --> Files
     Static --> Files
     Web -->|"<img> GET /uploads/*"| Static
@@ -84,7 +84,7 @@ flowchart LR
 
 ### Architectural Decisions
 1. **Stateless Bearer JWT Auth (`Authorization: Bearer <token>`):** Chosen over HTTP-only cookies so `app` (`localStorage`/memory) and `mobile` (`expo-secure-store`) share an identical authentication protocol without cross-origin cookie headaches or CSRF complexity.
-2. **SQLite with `better-sqlite3` + Drizzle ORM:** Zero external database service needed during local development, transactional ACID guarantees, WAL mode for concurrent reads/writes, and type-safe SQL queries via Drizzle.
+2. **SQLite with Prisma 7 (`@prisma/adapter-better-sqlite3` + `better-sqlite3`):** Zero external database service needed during local development, transactional ACID guarantees, Prisma 7 `prisma.config.ts` + `prisma/schema.prisma` (`provider = "prisma-client"`), versioned SQL migrations, and full compile-time type safety.
 3. **Local Multipart Photo Storage + Static Serving:** User-uploaded property images are saved to `api/uploads/` and served at `/uploads/<filename>`. Seeded sample listings use verified high-resolution Unsplash photography URLs (with optional local caching in `/uploads/seed/`).
 4. **URL-Driven Search State on Web:** Every search filter (`city`, `township`, `listingType`, `propertyType`, `minPrice`, `maxPrice`, `bedrooms`, `sort`, `page`, `q`) is synchronized to URL query parameters so filtered search views are shareable, bookmarkable, and back-button friendly.
 
@@ -189,9 +189,9 @@ Stored in `listings.amenities_json` as a JSON array of canonical slugs:
 
 ---
 
-## 6. Database Schema (`api` — SQLite + Drizzle ORM)
+## 6. Database Schema (`api` — SQLite + Prisma 7)
 
-SQLite database file location: `api/data/property.sqlite`  
+SQLite database file location: `api/data/property.sqlite` (`DATABASE_URL="file:./data/property.sqlite"` configured in `api/prisma.config.ts` with `@prisma/adapter-better-sqlite3` and `api/prisma/schema.prisma` using `provider = "prisma-client"`).  
 Required connection pragmas on startup:
 ```sql
 PRAGMA journal_mode = WAL;
@@ -690,7 +690,7 @@ Each city has a balanced mix of **Sale** (`sale`) and **Rent** (`rent`) across *
 ```env
 PORT=4000
 HOST=0.0.0.0
-DATABASE_URL=./data/property.sqlite
+DATABASE_URL="file:./data/property.sqlite"
 JWT_SECRET=replace-with-strong-dev-secret-min-32-chars
 JWT_EXPIRES_IN=7d
 CORS_ORIGIN=http://localhost:5173
@@ -712,7 +712,7 @@ EXPO_PUBLIC_API_URL=http://localhost:4000
 ## 12. Phased Delivery Roadmap & Verification Checklists
 
 ### Phase 1 — Backend Repository (`api`)
-- [x] Initialize standalone Git repo in `api/` with TypeScript (`strict: true`), Express, `better-sqlite3`, Drizzle ORM, `zod`, `bcryptjs`, `jsonwebtoken`/`jose`, `multer`, `cors`.
+- [x] Initialize standalone Git repo in `api/` with TypeScript (`strict: true`), Express, Prisma 7 (`@prisma/client`, `@prisma/adapter-better-sqlite3`, `better-sqlite3`), `zod`, `bcryptjs`, `jsonwebtoken`/`jose`, `multer`, `cors`.
 - [x] Implement SQLite schema (`users`, `listings`, `listing_photos`, `favorites`, `inquiries`) + migrations.
 - [x] Implement Auth endpoints (`/api/auth/register`, `/api/auth/login`, `/api/auth/me`) with Bearer JWT.
 - [x] Implement Public Location & Search endpoints (`/api/locations`, `/api/listings`, `/api/listings/:idOrSlug`).
