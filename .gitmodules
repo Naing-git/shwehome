@@ -1,0 +1,6 @@
+[submodule "api"]
+	path = api
+	url = https://github.com/Naing-git/shwehome-api.git
+[submodule "app"]
+	path = app
+	url = https://github.com/Naing-git/shwehome-app.git
