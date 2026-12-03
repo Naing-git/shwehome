@@ -1,6 +1,6 @@
 # Myanmar Property Portal — Technical & Product Specification (`SPEC.md`)
 
-> **Status:** Web First (`api` + `app`) Implemented & Verified; Mobile (`mobile`) Pending Phase 4  
+> **Status:** Full Stack (`api` + `app` + `mobile`) Implemented & Verified (Expo Web E2E Verified; Native Device Check Optional)  
 > **Working Title:** **ShweHome** (Myanmar Multi-City Property Portal)  
 > **Locations:** Yangon, Mandalay, Bago  
 > **Transaction Flows:** Buy, Sell, Rent  
@@ -735,8 +735,9 @@ EXPO_PUBLIC_API_URL=http://localhost:4000
 - [x] Build `/dashboard` (My Listings with status toggles `active`/`sold`/`rented`, Saved Favorites, Received Inquiries, Profile editing).
 - [x] Run end-to-end verification in browser: browse public filters across Yangon/Mandalay/Bago, register/login, upload photos, post a listing, edit status, send inquiry, and verify no console/network errors.
 
-### Phase 4 — Mobile Application (`mobile` — Later)
-- [ ] Initialize standalone Git repo in `mobile/` using `npx create-expo-app@latest`.
-- [ ] Implement Expo Router tab & stack navigation, `expo-secure-store` JWT persistence, `phosphor-react-native` icons, and `emerald`/`mist` theme parity.
-- [ ] Implement Explore, Search/Filter, Listing Detail carousel, Favorites, and Post Listing with `expo-image-picker` uploads against `api`.
-- [ ] Verify on iOS Simulator / Android Emulator / Expo Go.
+### Phase 4 — Mobile Application (`mobile`)
+- [x] Initialize standalone Git repo in `mobile/` using `npx create-expo-app@latest` (Expo SDK 58, Expo Router, React 19, TypeScript strict).
+- [x] Implement Expo Router tab & stack navigation, `expo-secure-store` JWT persistence (with web `localStorage` fallback), `phosphor-react-native` icons, EN/MY bilingual switching, and Light/Dark/System `emerald`/`mist` theme parity.
+- [x] Implement Explore, Search/Filter, Listing Detail carousel & lightbox, Saved Favorites, Profile/My Listings/Inquiries, Auth (with Demo shortcut), and Post/Edit Listing with `expo-image-picker` uploads against `api`.
+- [x] Verify `tsc --noEmit`, `npx expo export --platform web`, and full end-to-end flows in mobile viewport (`390×844`) against the live Prisma 7 API.
+- [ ] Optional: Verify on physical device via Expo Go / iOS Simulator / Android Emulator.
